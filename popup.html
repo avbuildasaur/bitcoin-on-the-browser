@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Bitcoin Wallet</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>₿ Bitcoin on the Browser</h1>
+    </header>
+    <div class="balance-card">
+      <p class="label">Balance</p>
+      <p class="balance" id="balance">0 sats</p>
+      <p class="fiat" id="fiat">$0.00</p>
+    </div>
+    <div class="actions">
+      <button id="sendBtn" class="action-btn">Send</button>
+      <button id="receiveBtn" class="action-btn primary">Receive</button>
+      <button id="scanBtn" class="action-btn">Scan</button>
+    </div>
+    <div id="receiveView" class="view hidden">
+      <h2>Your BOLT 12 Offer</h2>
+      <p class="privacy-note">Reusable QR. Blinded paths hide your node ID and IP.</p>
+      <div id="qrContainer" class="qr-placeholder">QR Code</div>
+      <p class="offer-text" id="offerText">lno1...</p>
+      <button id="copyOffer" class="secondary">Copy Offer</button>
+      <button id="backBtn" class="secondary">Back</button>
+    </div>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>
