@@ -9,26 +9,36 @@
   <div class="container">
     <header>
       <h1>₿ Bitcoin on the Browser</h1>
+      <p class="network">Testnet</p>
     </header>
     <div class="balance-card">
       <p class="label">Balance</p>
-      <p class="balance" id="balance">0 sats</p>
-      <p class="fiat" id="fiat">$0.00</p>
+      <p class="balance" id="balance">Loading...</p>
+      <p class="fiat" id="address">...</p>
     </div>
     <div class="actions">
       <button id="sendBtn" class="action-btn">Send</button>
       <button id="receiveBtn" class="action-btn primary">Receive</button>
-      <button id="scanBtn" class="action-btn">Scan</button>
+      <button id="refreshBtn" class="action-btn">Refresh</button>
     </div>
     <div id="receiveView" class="view hidden">
-      <h2>Your BOLT 12 Offer</h2>
-      <p class="privacy-note">Reusable QR. Blinded paths hide your node ID and IP.</p>
-      <div id="qrContainer" class="qr-placeholder">QR Code</div>
-      <p class="offer-text" id="offerText">lno1...</p>
-      <button id="copyOffer" class="secondary">Copy Offer</button>
+      <h2>Receive Testnet BTC</h2>
+      <p class="privacy-note">Share this address or QR. Fund via a testnet faucet.</p>
+      <img id="qrImage" alt="QR Code" style="width:200px;height:200px;margin:16px auto;display:block;border-radius:8px;" />
+      <p class="offer-text" id="receiveAddress"></p>
+      <button id="copyAddress" class="secondary">Copy Address</button>
       <button id="backBtn" class="secondary">Back</button>
     </div>
+    <div id="sendView" class="view hidden">
+      <h2>Send Testnet BTC</h2>
+      <input id="sendTo" placeholder="Recipient tb1... address" style="width:100%;padding:8px;margin:8px 0;" />
+      <input id="sendAmount" type="number" placeholder="Amount (sats)" style="width:100%;padding:8px;margin:8px 0;" />
+      <button id="confirmSend" class="primary" style="width:100%;padding:12px;">Send</button>
+      <p id="sendStatus"></p>
+      <button id="backSend" class="secondary">Back</button>
+    </div>
   </div>
+  <script src="bitcoinjs.min.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

@@ -1,23 +1,24 @@
 # Bitcoin on the Browser
 
-Self-custodial Bitcoin hot wallet as a Chrome/Brave extension.
+Self-custodial Bitcoin hot wallet Chrome/Brave extension (currently testnet focused).
 
-## Features
-- UI inspired by the [Bitcoin Wallet UI Kit](https://www.figma.com/community/file/916680391812923706/bitcoin-wallet-ui-kit-design-system) and Bitcoin Design Guide
-- **BOLT 12** reusable offers as static QR codes / tip jars
-  - Shareable receive address that doesn't expire
-  - Blinded paths: QR does not reveal public key or IP address
-  - Senders scan and pay any amount; funds arrive in your self-custodial wallet
-- Self-custody: keys stay on device
+## Current Features (v0.2)
+- Generates a random native SegWit (BIP84-style) testnet address (`tb1q...`) on first launch
+- Displays live balance from mempool.space testnet API
+- Receive view with address + QR code
+- Self-custodial: private key (WIF) stored locally in extension storage
+- UI styled after Bitcoin Wallet UI Kit
 
-## Current Status
-Initial UI prototype. Full BOLT 12 requires a Lightning node (e.g. via LDK or remote node with proper privacy). On-chain Bitcoin HD wallet foundation ready for expansion.
-
-## Development
+## How to test immediately
 1. Load unpacked in `chrome://extensions`
-2. Enable Developer mode
+2. Open the popup — note your address
+3. Fund it from a testnet faucet (search “bitcoin testnet faucet”)
+4. Click Refresh to see balance
 
-## Privacy Notes
-BOLT 12 offers use blinded paths so the static QR code does not expose the recipient's node identity or network location. Payments negotiate fresh invoices over onion messages.
+## Next steps
+- Full send (UTXO fetch + PSBT signing + broadcast)
+- BIP-39 seed + HD derivation (BIP84)
+- Encrypted vault
+- BOLT 12 offers
 
-Vires in numeris.
+**Warning**: This is a development prototype. Keys are stored unencrypted for easy testing. Do not use with real funds.

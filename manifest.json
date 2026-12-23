@@ -1,17 +1,18 @@
 {
   "manifest_version": 3,
   "name": "Bitcoin on the Browser",
-  "version": "0.1.0",
-  "description": "Self-custodial Bitcoin hot wallet with BOLT 12 reusable QR offers.",
+  "version": "0.2.0",
+  "description": "Self-custodial Bitcoin hot wallet (testnet) with BOLT 12 UI foundation.",
   "action": {
     "default_popup": "popup.html",
     "default_title": "Bitcoin Wallet"
   },
   "permissions": ["storage"],
+  "host_permissions": [
+    "https://mempool.space/*",
+    "https://api.qrserver.com/*"
+  ],
   "background": {
     "service_worker": "background.js"
-  },
-  "icons": {
-    "48": "icons/icon48.png"
   }
 }
