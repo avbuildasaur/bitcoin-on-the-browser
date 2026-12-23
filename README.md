@@ -35,6 +35,12 @@ Dynamic fee estimation comes before real money. Lightning settlement does not ha
 
 ## Try it
 
+The live page is the easiest way to try it: [https://bitcoin-on-the-browser.grok.me/](https://bitcoin-on-the-browser.grok.me/)
+
+Download the extension there. Unzip the folder before loading. Then open the extensions page in Chrome or Brave, turn on Developer mode, and choose Load unpacked.
+
+To run it locally from this repo instead:
+
 1. Clone the repo.
 2. Download the library (see GET_LIB.md):
 
@@ -42,11 +48,12 @@ Dynamic fee estimation comes before real money. Lightning settlement does not ha
    curl -sL "https://cdn.jsdelivr.net/npm/bitcoinjs-lib-browser@5.1.7/bitcoinjs.min.js" -o bitcoinjs.min.js
    ```
 
-3. Load the folder unpacked at `chrome://extensions`.
-4. Open the popup, write the 12 words on paper, and set a password.
-5. Fund the address from a testnet faucet.
-6. Open the popup again to refresh the balance.
-7. Use Send to pay another testnet address.
+3. Open the extensions page in Chrome or Brave, turn on Developer mode, and choose Load unpacked.
+4. Select this folder, the one that contains `manifest.json`.
+5. Open the popup, write the 12 words on paper, and set a password.
+6. Fund the address from a testnet faucet.
+7. Open the popup again to refresh the balance.
+8. Use Send to pay another testnet address.
 
 **Warning.** Development prototype. Do not use real funds. The 12 words are the backup. not your keys. not your coins.
 
