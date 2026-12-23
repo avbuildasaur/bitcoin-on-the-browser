@@ -4,7 +4,7 @@ Self-custodial Bitcoin hot wallet Chrome/Brave extension (currently testnet focu
 
 ## Current Features (v0.3)
 - Generates a random native SegWit (p2wpkh) testnet address (`tb1q...`) on first launch
-- Displays live balance from mempool.space testnet API
+- Displays live balance from Blockstream, falling back to mempool.space
 - Receive view with address + QR code
 - **Full send**: Fetches UTXOs, builds + signs transaction (p2wpkh), broadcasts to testnet
 - Self-custodial: private key (WIF) stored locally in extension storage

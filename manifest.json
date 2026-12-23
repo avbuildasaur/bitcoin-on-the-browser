@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Bitcoin on the Browser",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Self-custodial Bitcoin hot wallet (testnet) with BOLT 12 UI foundation.",
   "action": {
     "default_popup": "popup.html",
@@ -10,6 +10,7 @@
   "permissions": ["storage"],
   "host_permissions": [
     "https://mempool.space/*",
+    "https://blockstream.info/*",
     "https://api.qrserver.com/*"
   ],
   "background": {
