@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Bitcoin on the Browser",
-  "version": "0.3.0",
-  "description": "Self-custodial Bitcoin hot wallet (testnet) with BOLT 12 UI foundation.",
+  "version": "0.5.0",
+  "description": "Browser based Bitcoin wallet for tipping creators, micropayments, and signing into webapps. Testnet for now.",
   "action": {
     "default_popup": "popup.html",
     "default_title": "Bitcoin Wallet"

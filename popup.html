@@ -3,42 +3,111 @@
 <head>
   <meta charset="utf-8">
   <title>Bitcoin Wallet</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="popup.css">
 </head>
 <body>
   <div class="container">
     <header>
-      <h1>₿ Bitcoin on the Browser</h1>
+      <h1><span class="mark">₿</span> Bitcoin on the Browser</h1>
       <p class="network">Testnet</p>
+      <p class="soon">Testnet for now. These are not real transactions yet.</p>
     </header>
+    <div id="setupView" class="view hidden">
+      <div id="setupChoose">
+        <h2>Your backup is 12 words</h2>
+        <p class="privacy-note">These words are the wallet. Write them on paper and keep them private. A password only locks this browser. It cannot replace the words if you lose them.</p>
+        <p id="legacyNote" class="privacy-note hidden"></p>
+        <button id="createWallet" class="primary" type="button">Create my 12 words</button>
+        <button id="showRestore" class="secondary" type="button">I already have 12 words</button>
+      </div>
+      <div id="setupCreate" class="hidden">
+        <h2>Write these words on paper</h2>
+        <p class="privacy-note">In order, left to right. This screen shows them once. Anyone with the words can spend the bitcoin.</p>
+        <ol id="mnemonicWords" class="words"></ol>
+        <form id="createForm">
+          <label class="check"><input id="wroteWords" type="checkbox" /> I wrote all 12 words down, in order</label>
+          <input id="newPassword" type="password" placeholder="Password to lock this browser (8+ characters)" autocomplete="new-password" />
+          <input id="newPassword2" type="password" placeholder="Confirm password" autocomplete="new-password" />
+          <button id="saveWallet" class="primary" type="submit">Save on this browser</button>
+        </form>
+        <button id="createBack" class="secondary" type="button">Back</button>
+      </div>
+      <div id="setupRestore" class="hidden">
+        <h2>Restore with your words</h2>
+        <p class="privacy-note">Type the 12 words from your paper backup, in order. This replaces the wallet saved in this browser.</p>
+        <form id="restoreForm">
+          <textarea id="restoreWords" rows="3" spellcheck="false" autocapitalize="none" placeholder="word one, word two, word three…"></textarea>
+          <input id="restorePassword" type="password" placeholder="Password for this browser" autocomplete="new-password" />
+          <input id="restorePassword2" type="password" placeholder="Confirm password" autocomplete="new-password" />
+          <button id="restoreWallet" class="primary" type="submit">Restore this wallet</button>
+        </form>
+        <button id="restoreBack" class="secondary" type="button">Back</button>
+      </div>
+      <p id="setupStatus"></p>
+    </div>
+    <div id="lockView" class="view hidden">
+      <h2>This browser is locked</h2>
+      <p class="privacy-note">Enter your password to send. The address below is safe to share. It lets people pay you, and it does not let them spend.</p>
+      <p class="offer-text" id="lockedAddress"></p>
+      <p class="privacy-note" id="lockedBalance"></p>
+      <p id="lockLegacy" class="privacy-note hidden"></p>
+      <form id="unlockForm">
+        <input id="unlockPassword" type="password" placeholder="Password" autocomplete="current-password" />
+        <button id="unlockBtn" class="primary" type="submit">Unlock</button>
+      </form>
+      <button id="lockRestore" class="secondary" type="button">Restore with my 12 words</button>
+      <p id="lockStatus"></p>
+    </div>
     <div class="balance-card">
       <p class="label">Balance</p>
       <p class="balance" id="balance">Loading...</p>
+      <p class="label">Receive address</p>
       <p class="fiat" id="address">...</p>
+      <p class="fiat" id="lnBalance">Lightning tips · …</p>
+      <p class="privacy-note" id="notice"></p>
     </div>
     <div class="actions">
       <button id="sendBtn" class="action-btn">Send</button>
       <button id="receiveBtn" class="action-btn primary">Receive</button>
+      <button id="tipBtn" class="action-btn">Tip jar</button>
       <button id="refreshBtn" class="action-btn">Refresh</button>
     </div>
+    <button id="lockBtn" class="secondary hidden" type="button">Lock this browser</button>
     <div id="receiveView" class="view hidden">
-      <h2>Receive Testnet BTC</h2>
-      <p class="privacy-note">Share this address or QR. Fund via a testnet faucet.</p>
-      <img id="qrImage" alt="QR Code" style="width:200px;height:200px;margin:16px auto;display:block;border-radius:8px;" />
+      <h2>Receive bitcoin</h2>
+      <p class="privacy-note">Share this address or QR. Anyone with it can pay this wallet.</p>
+      <img id="qrImage" alt="QR Code" />
       <p class="offer-text" id="receiveAddress"></p>
-      <button id="copyAddress" class="secondary">Copy Address</button>
+      <button id="copyAddress" class="secondary">Copy address</button>
       <button id="backBtn" class="secondary">Back</button>
     </div>
+    <div id="tipView" class="view hidden">
+      <h2>Lightning tip jar</h2>
+      <p class="privacy-note" id="tipPrivacy">A reusable tip link. The sender chooses the amount. The code does not show your key or where you are.</p>
+      <img id="tipQr" alt="BOLT 12 offer QR" />
+      <p class="privacy-note">This browser cannot stay online for a live Lightning payment yet. Record a tip here to see the balance move. Real payments will land in this wallet.</p>
+      <input id="tipAmount" type="number" placeholder="Tip amount in sats" />
+      <button id="tipPay" class="primary" type="button">Record a test tip</button>
+      <p id="tipStatus"></p>
+      <p class="offer-text" id="tipOffer"></p>
+      <button id="tipCopy" class="secondary">Copy tip link</button>
+      <button id="tipBack" class="secondary">Back</button>
+    </div>
     <div id="sendView" class="view hidden">
-      <h2>Send Testnet BTC</h2>
-      <input id="sendTo" placeholder="Recipient tb1... address" style="width:100%;padding:8px;margin:8px 0;" />
-      <input id="sendAmount" type="number" placeholder="Amount (sats)" style="width:100%;padding:8px;margin:8px 0;" />
-      <button id="confirmSend" class="primary" style="width:100%;padding:12px;">Send</button>
+      <h2>Send bitcoin</h2>
+      <p class="privacy-note">Paste the other person’s address. The amount is in sats. 100,000,000 sats equals 1 bitcoin.</p>
+      <input id="sendTo" placeholder="Their address (starts with tb1)" />
+      <input id="sendAmount" type="number" placeholder="Amount in sats" />
+      <button id="confirmSend" class="primary" type="button">Send</button>
       <p id="sendStatus"></p>
       <button id="backSend" class="secondary">Back</button>
     </div>
   </div>
   <script src="bitcoinjs.min.js"></script>
+  <script src="bolt12.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

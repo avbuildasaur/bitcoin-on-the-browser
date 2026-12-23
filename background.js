@@ -1,11 +1,7 @@
-// Background service worker
-// Self-custodial key management would live here.
-// Never expose private keys to popup.
+importScripts("bitcoinjs.min.js", "seed.js", "vault.js");
 
-chrome.runtime.onInstalled.addListener(() => {
-  console.log('Bitcoin on the Browser installed');
+chrome.runtime.onMessage.addListener(function (msg, sender, sendResponse) {
+  if (!sender || sender.id !== chrome.runtime.id) return;
+  BotbVault.handle(msg).then(sendResponse);
+  return true;
 });
-
-// TODO: Implement HD wallet derivation, encrypted vault in chrome.storage,
-// BOLT12 offer generation via LDK or compatible Lightning node connection.
-// Privacy: Use blinded paths so QR reveals neither node pubkey nor IP.
