@@ -48,7 +48,7 @@ Dynamic fee estimation comes before real money. Lightning settlement does not ha
 6. Open the popup again to refresh the balance.
 7. Use Send to pay another testnet address.
 
-**Warning.** Development prototype. Do not use real funds. The 12 words are the backup. Lose the words, lose the coins.
+**Warning.** Development prototype. Do not use real funds. The 12 words are the backup. not your keys. not your coins.
 
 ## Chrome Web Store
 
