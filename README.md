@@ -10,10 +10,12 @@ Self-custodial Bitcoin hot wallet Chrome/Brave extension (currently testnet focu
 - UI styled after Bitcoin Wallet UI Kit
 
 ## How to test immediately
-1. Load unpacked in `chrome://extensions`
-2. Open the popup — note your address
-3. Fund it from a testnet faucet (search “bitcoin testnet faucet”)
-4. Click Refresh to see balance
+1. Clone the repo
+2. Download the library (see GET_LIB.md)
+3. Load unpacked in `chrome://extensions`
+4. Open the popup — note your address
+5. Fund it from a testnet faucet (search “bitcoin testnet faucet”)
+6. Click Refresh to see balance
 
 ## Next steps
 - Full send (UTXO fetch + PSBT signing + broadcast)
