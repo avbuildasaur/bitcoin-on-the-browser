@@ -49,3 +49,7 @@ Dynamic fee estimation comes before real money. Lightning settlement does not ha
 7. Use Send to pay another testnet address.
 
 **Warning.** Development prototype. Do not use real funds. The 12 words are the backup. Lose the words, lose the coins.
+
+## Chrome Web Store
+
+The extension is prepared for store submission. See `STORE_READY.md` for the remaining manual steps (PNG icons, hosting the privacy policy, screenshots, and packaging). The privacy policy is in `privacy-policy.md`.
