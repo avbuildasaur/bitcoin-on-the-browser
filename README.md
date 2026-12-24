@@ -10,7 +10,7 @@ Creators should be able to share one receive code the way they share a link. A l
 
 Self-custody stays the rule. The 12 words are the wallet. A password only locks this browser. Nobody else holds the keys.
 
-## What works today (v0.5, testnet)
+## What works today (v0.5.3, testnet)
 
 - 12-word BIP39 backup, shown once. The on-chain address is BIP84 testnet `m/84'/1'/0'/0/0`.
 - The words are encrypted on this device (AES-GCM). The password is not a backup.
@@ -19,8 +19,20 @@ Self-custody stays the rule. The 12 words are the wallet. A password only locks 
 - Live balance from Blockstream, falling back to mempool.space.
 - Receive view with address and QR.
 - Send: the background fetches UTXOs, signs, and broadcasts. Fee is a fixed 1000 sats.
+- The live page can ask this extension for the address and public key. A send still opens the wallet's own confirm window.
+- Bend it like Bitcoin can lock a stake from this extension before kickoff, and the same window can approve the payout in advance. When someone reaches 5, that payout goes out with no second approval. A 300 sat fee comes out of the lock. The network fee on the funding send is extra.
+- Unisat and Xverse can lock the same kind of stake from the live page. They need a Native SegWit testnet address (`tb1q`). The site does not hold the coins.
+- If a match never starts, each player can refund their own lock after six hours.
 - A Lightning seed is derived at `m/535'/0'/0'` and kept in memory only while the wallet is unlocked. Nothing on the network uses it yet.
 - A BOLT 12 tip jar builds a reusable `lno1` offer with a blinded path and no amount. Outside wallets cannot pay it yet.
+
+## Bend it like Bitcoin
+
+The live page has a match for two people. They kick a bitcoin with their feet. First to 5.
+
+Each player locks their own testnet stake before the first kick. The winner is paid from those locks when the match ends. Play it with a friend. The host keeps the score.
+
+This extension has to be 0.5.3 or newer to lock a stake. An older loaded copy can still send, but it cannot approve the payout. Download the zip again, unzip it, and load that folder.
 
 ## Where this is going
 
@@ -37,7 +49,7 @@ Dynamic fee estimation comes before real money. Lightning settlement does not ha
 
 The live page is the easiest way to try it: [https://bitcoin-on-the-browser.grok.me/](https://bitcoin-on-the-browser.grok.me/)
 
-Download the extension there. Unzip the folder before loading. Then open the extensions page in Chrome or Brave, turn on Developer mode, and choose Load unpacked.
+Download the extension there. Unzip it, open the extensions page in Chrome or Brave, turn on Developer mode, and choose Load unpacked. Unzip the folder before loading. Select the unzipped folder that contains `manifest.json`, not the zip.
 
 To run it locally from this repo instead:
 
@@ -53,7 +65,7 @@ To run it locally from this repo instead:
 5. Open the popup, write the 12 words on paper, and set a password.
 6. Fund the address from a testnet faucet.
 7. Open the popup again to refresh the balance.
-8. Use Send to pay another testnet address.
+8. Use Send to pay another testnet address, or open the live page and lock a stake for a match.
 
 **Warning.** Development prototype. Do not use real funds. The 12 words are the backup. not your keys. not your coins.
 

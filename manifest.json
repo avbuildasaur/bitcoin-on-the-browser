@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Bitcoin on the Browser",
-  "version": "0.5.1",
+  "version": "0.5.3",
   "description": "Self-custodial Bitcoin wallet for tipping creators, micropayments, and signing into webapps. Testnet for now.",
   "action": {
     "default_popup": "popup.html",
@@ -25,5 +25,16 @@
   ],
   "background": {
     "service_worker": "background.js"
-  }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://127.0.0.1/*",
+        "http://localhost/*",
+        "https://*.grok.me/*"
+      ],
+      "js": ["bridge.js"],
+      "run_at": "document_idle"
+    }
+  ]
 }

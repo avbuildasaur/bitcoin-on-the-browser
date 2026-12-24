@@ -4,6 +4,7 @@
 var RECEIVE_PATH = "m/84'/1'/0'/0/0";
 var LIGHTNING_PATH = "m/535'/0'/0'";
 var FEE_SATS = 1000;
+var STAKE_FEE = 300;
 var TESTNET = null;
 
 var session = null;
@@ -165,7 +166,7 @@ function hold(account) {
 function publicResult(extra) {
   var out = { ok: true };
   if (!extra) return out;
-  var allowed = ["address", "pubkeyHex", "hasVault", "unlocked", "hasLegacy", "legacyAddress", "sweep", "txid", "mnemonic"];
+  var allowed = ["address", "pubkeyHex", "hasVault", "unlocked", "hasLegacy", "legacyAddress", "sweep", "txid", "mnemonic", "signatures"];
   for (var i = 0; i < allowed.length; i++) {
     var key = allowed[i];
     if (Object.prototype.hasOwnProperty.call(extra, key)) out[key] = extra[key];
@@ -279,6 +280,80 @@ function signingKey() {
   return bitcoin.ECPair.fromPrivateKey(bitcoin.Buffer.from(session.privateKey), { network: network() });
 }
 
+function compileStakeScript(ownerPub, rivalPub, ownerHash, rivalHash, locktime) {
+  var bitcoin = bitcoinLib();
+  var script = bitcoin.script;
+  return script.compile([
+    script.OPS.OP_IF,
+    script.OPS.OP_SHA256,
+    bitcoin.Buffer.from(ownerHash, "hex"),
+    script.OPS.OP_EQUALVERIFY,
+    bitcoin.Buffer.from(rivalPub, "hex"),
+    script.OPS.OP_CHECKSIG,
+    script.OPS.OP_ELSE,
+    script.OPS.OP_IF,
+    script.OPS.OP_SHA256,
+    bitcoin.Buffer.from(rivalHash, "hex"),
+    script.OPS.OP_EQUALVERIFY,
+    bitcoin.Buffer.from(ownerPub, "hex"),
+    script.OPS.OP_CHECKSIG,
+    script.OPS.OP_ELSE,
+    script.number.encode(locktime),
+    script.OPS.OP_CHECKLOCKTIMEVERIFY,
+    script.OPS.OP_DROP,
+    bitcoin.Buffer.from(ownerPub, "hex"),
+    script.OPS.OP_CHECKSIG,
+    script.OPS.OP_ENDIF,
+    script.OPS.OP_ENDIF,
+  ]);
+}
+
+function signOneStake(spend) {
+  if (!session) throw new Error("Unlock the wallet first.");
+  var ownerPub = spend && spend.ownerPub;
+  var rivalPub = spend && spend.rivalPub;
+  var ownerHash = spend && spend.ownerSecretHash;
+  var rivalHash = spend && spend.rivalSecretHash;
+  var locktime = Number(spend && spend.locktime);
+  var value = Number(spend && spend.value);
+  var vout = Number(spend && spend.vout);
+  var txid = spend && spend.txid;
+  var timeout = !!(spend && spend.timeout);
+  if (!/^(02|03)[0-9a-fA-F]{64}$/.test(ownerPub) || !/^(02|03)[0-9a-fA-F]{64}$/.test(rivalPub)) {
+    throw new Error("The stake key is not a Native SegWit key.");
+  }
+  if (!/^[0-9a-fA-F]{64}$/.test(ownerHash) || !/^[0-9a-fA-F]{64}$/.test(rivalHash)) throw new Error("The stake secret is invalid.");
+  if (!/^[0-9a-fA-F]{64}$/.test(txid)) throw new Error("The stake transaction is invalid.");
+  var now = Math.floor(Date.now() / 1000);
+  if (!Number.isInteger(locktime) || locktime < 500000000 || locktime > now + 14 * 24 * 3600) {
+    throw new Error("The stake lock time is not acceptable.");
+  }
+  if (!Number.isInteger(value) || value < 1000 || value > 1000000) throw new Error("That stake cannot be locked.");
+  if (!Number.isInteger(vout) || vout < 0 || vout > 50) throw new Error("The stake output is invalid.");
+  if (spend.toAddress !== session.address) throw new Error("The payout must come back to this wallet.");
+  if (ownerPub !== session.pubkeyHex && rivalPub !== session.pubkeyHex) throw new Error("This wallet is not part of that lock.");
+  if (timeout && ownerPub !== session.pubkeyHex) throw new Error("Only your own stake can be refunded.");
+  var bitcoin = bitcoinLib();
+  var witness = compileStakeScript(ownerPub, rivalPub, ownerHash, rivalHash, locktime);
+  var amount = value - STAKE_FEE;
+  if (amount <= 546) throw new Error("The stake is too small to lock after the fee.");
+  var tx = new bitcoin.Transaction();
+  tx.version = 2;
+  tx.locktime = timeout ? locktime : 0;
+  tx.addInput(bitcoin.Buffer.from(txid, "hex").reverse(), vout, 0xfffffffe);
+  tx.addOutput(bitcoin.address.toOutputScript(session.address, network()), amount);
+  var hash = tx.hashForWitnessV0(0, witness, value, bitcoin.Transaction.SIGHASH_ALL);
+  var sig = bitcoin.script.signature.encode(signingKey().sign(hash), bitcoin.Transaction.SIGHASH_ALL);
+  return sig.toString("hex");
+}
+
+async function signStakes(spends) {
+  if (!Array.isArray(spends) || spends.length < 1 || spends.length > 2) throw new Error("That stake cannot be signed.");
+  var signatures = [];
+  for (var i = 0; i < spends.length; i++) signatures.push(signOneStake(spends[i]));
+  return signatures;
+}
+
 async function send(to, amountSats) {
   if (!session) throw new Error("Unlock the wallet first.");
   if (!to || typeof to !== "string") throw new Error("Enter a valid address and amount");
@@ -382,6 +457,7 @@ async function handle(msg) {
       var sent = await send(msg.to, msg.amountSats);
       return publicResult({ txid: sent.txid });
     }
+    if (type === "sign-stakes") return publicResult({ signatures: await signStakes(msg.spends) });
     return { ok: false, error: "Unknown request" };
   } catch (err) {
     return { ok: false, error: (err && err.message) || "Wallet error" };
