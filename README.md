@@ -22,7 +22,7 @@ Self-custody stays the rule. The 12 words are the wallet. A password only locks 
 - The live page can ask this extension for the address and public key. A send still opens the wallet's own confirm window.
 - Bend it like Bitcoin can lock a stake from this extension before kickoff, and the same window can approve the payout in advance. When someone reaches 5, that payout goes out with no second approval. A 300 sat fee comes out of the lock. The network fee on the funding send is extra.
 - Unisat and Xverse can lock the same kind of stake from the live page. They need a Native SegWit testnet address (`tb1q`). The site does not hold the coins.
-- If a match never starts, each player can refund their own lock after six hours.
+- If a match never starts, each player can refund their own lock after one hour.
 - A Lightning seed is derived at `m/535'/0'/0'` and kept in memory only while the wallet is unlocked. Nothing on the network uses it yet.
 - A BOLT 12 tip jar builds a reusable `lno1` offer with a blinded path and no amount. Outside wallets cannot pay it yet.
 
